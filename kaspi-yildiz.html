@@ -1,0 +1,399 @@
+<!DOCTYPE html>
+<html lang="az">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <title>SplitShift — "Kaspi Yildiz" MMC | Növbə Mübadiləsi</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&family=Space+Grotesk:wght@600;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+  <div class="mobile-notch"><span></span></div>
+
+  <div class="app-container">
+    <!-- İşçilər üçün Təqdimat Zolağı -->
+    <div class="pitch-strip">
+      <div class="pitch-strip-text">
+        <span class="pitch-tag">İşçilər Üçün</span>
+        <span><b>SplitShift:</b> WhatsApp qruplarında xahiş etmədən öz peşəndən olan həmkarınla növbə dəyiş!</span>
+      </div>
+      <div style="display:flex;gap:8px;align-items:center;flex-wrap:wrap;">
+        <button class="btn btn-sm btn-primary" onclick="window.__splitshift.openPitchDeck()">
+          ▶ İşçilər üçün Təqdimat
+        </button>
+        <button class="btn btn-sm btn-secondary" id="togglePhoneFrameBtn" onclick="window.__splitshift.toggleMobileView()">
+          📱 Telefon Rejimi
+        </button>
+      </div>
+    </div>
+
+    <!-- Başlıq -->
+    <header class="main-header">
+      <div class="brand-wrap">
+        <div class="brand-icon">
+          <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M7 16l-4-4 4-4"></path>
+            <path d="M3 12h18"></path>
+            <path d="M17 8l4 4-4 4"></path>
+          </svg>
+        </div>
+        <div>
+          <div class="brand-title">
+            SplitShift
+            <span class="company-badge" id="companyNameHeader">"Kaspi Yildiz" MMC</span>
+          </div>
+          <div class="brand-subtitle" id="companySubtitleHeader">İstehsalat, Qaynaq, Boya və Mexaniki Emal • Növbə Mübadiləsi</div>
+        </div>
+      </div>
+
+      <div class="header-controls">
+        <button class="persona-box" onclick="window.__splitshift.openWorkerPicker()" title="Əməkdaşı dəyiş">
+          <div class="persona-avatar" id="currentAvatar">D</div>
+          <div class="persona-info">
+            <div class="persona-role" id="currentUserRole">Qaynaqçı • Qaynaq Sexi</div>
+            <div class="persona-name" id="currentUserName">Dünyamalıyev Səbuhi ▾</div>
+          </div>
+        </button>
+
+        <button class="btn btn-icon btn-secondary" onclick="window.__splitshift.toggleAudio()" title="Səs">🔊</button>
+        <button class="btn btn-icon btn-secondary" onclick="window.__splitshift.openNotificationsModal()" title="Bildirişlər">
+          🔔
+          <span class="badge-count" id="notifBadge" style="display:none;">0</span>
+        </button>
+        <button class="btn btn-icon btn-secondary" onclick="window.__splitshift.toggleDarkMode()" title="Gündüz / Gecə rejimi">🌓</button>
+      </div>
+    </header>
+
+    <!-- İşçi Statistikası -->
+    <section class="staff-hero">
+      <div class="stat-card highlight">
+        <div class="stat-card-title">⏱️ Həftəlik İş Saatım</div>
+        <div class="stat-card-value">
+          <span id="statMyHours">0</span>
+          <span style="font-size:14px;color:var(--text-muted);font-weight:600;">/ <span id="statTargetHours">40</span> saat hədəf</span>
+        </div>
+        <div class="stat-subtext" id="statHoursMessage"></div>
+      </div>
+
+      <div class="stat-card">
+        <div class="stat-card-title">🔄 Eyni Peşədən Açıq Növbələr</div>
+        <div class="stat-card-value" id="statOpenSwapsCount">0</div>
+        <div class="stat-subtext" id="statOpenSwapsSub"></div>
+      </div>
+
+      <div class="stat-card">
+        <div class="stat-card-title">✅ Təsdiq Vəziyyəti</div>
+        <div class="stat-card-value">
+          <span id="statApprovalStatus" style="font-size:18px;font-weight:800;">Tam hazırdır</span>
+        </div>
+        <div class="stat-subtext">Nəzarətçi və rəhbərlik təsdiqi ilə rəsmi qeydiyyat.</div>
+      </div>
+    </section>
+
+    <!-- Naviqasiya -->
+    <nav class="nav-tabs">
+      <button class="tab-btn active" data-tab="schedule" onclick="window.__splitshift.switchTab('schedule')">
+        📅 Peşə üzrə Cədvəl
+      </button>
+      <button class="tab-btn" data-tab="exchange" onclick="window.__splitshift.switchTab('exchange')">
+        🔄 Növbə Mübadiləsi
+        <span class="tab-badge" id="tabExchangeBadge" style="display:none;">0</span>
+      </button>
+      <button class="tab-btn" data-tab="availability" onclick="window.__splitshift.switchTab('availability')">
+        🛡️ Mənim Uyğunluğum
+      </button>
+      <button class="tab-btn" data-tab="team" onclick="window.__splitshift.switchTab('team')">
+        👥 Peşə Qrupları
+      </button>
+      <button class="tab-btn" data-tab="manager" onclick="window.__splitshift.switchTab('manager')">
+        📋 Təsdiq Paneli
+        <span class="tab-badge" id="tabManagerBadge" style="background:var(--warning);display:none;">0</span>
+      </button>
+    </nav>
+
+    <!-- 1. Cədvəl Görünüşü -->
+    <div id="view-schedule" class="view-content active">
+      <div class="profession-rule-banner" id="professionRuleBanner"></div>
+
+      <div class="schedule-controls">
+        <div class="filter-group">
+          <label class="text-sm font-bold text-muted">Peşə qrupu:</label>
+          <select id="professionFilterSelect" class="select-input" onchange="window.__splitshift.setProfessionFilter(this.value)"></select>
+          <select id="deptFilterSelect" class="select-input" onchange="window.__splitshift.setDeptFilter(this.value)"></select>
+          <input type="text" class="select-input" placeholder="Ad üzrə axtar..." oninput="window.__splitshift.setSearchQuery(this.value)" style="min-width:170px;">
+        </div>
+        <button class="btn btn-sm btn-primary" onclick="window.__splitshift.openRequestModal()">+ Növbəm üçün Əvəzçi Tap</button>
+      </div>
+
+      <div class="calendar-table-wrap">
+        <table class="roster-table" id="rosterScheduleTable"></table>
+      </div>
+    </div>
+
+    <!-- 2. Növbə Mübadiləsi Lövhəsi -->
+    <div id="view-exchange" class="view-content">
+      <div class="exchange-grid">
+        <div>
+          <div class="panel">
+            <div class="panel-title">
+              <span>🔥 Əvəzçi Gözləyən Növbələr</span>
+              <span class="text-sm text-muted" id="openShiftsCountBadge"></span>
+            </div>
+            <p class="text-sm text-muted mb-3">
+              Burada yalnız <b>sizinlə eyni peşədə olan</b> həmkarlarınızın paylaşdığı növbələr göstərilir.
+            </p>
+            <div id="openShiftsList"></div>
+          </div>
+        </div>
+
+        <div>
+          <div class="panel">
+            <div class="panel-title"><span>⚡ Ağıllı Həmkar Uyğunlaşdırıcısı</span></div>
+            <p class="text-sm text-muted mb-2">
+              Növbənizi seçin — sistem yalnız eyni peşədən olan və həmin gün boş olan həmkarlarınızı tapsın:
+            </p>
+            <select id="matchmakerShiftSelect" class="select-input" style="width:100%;margin-bottom:10px;" onchange="window.__splitshift.runMatchmaker(this.value)"></select>
+            <div id="matchmakerResults" class="eligibility-box"></div>
+          </div>
+
+          <div class="panel">
+            <div class="panel-title"><span>📋 Mənim Aktiv Sorğularım</span></div>
+            <div id="myRequestsList"></div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- 3. Uyğunluq Matrisi -->
+    <div id="view-availability" class="view-content">
+      <div class="panel">
+        <div class="panel-title">
+          <span>Həftəlik Boş Vaxtlarım</span>
+          <span style="font-size:12px;color:var(--success);font-weight:700;">✓ Avtomatik yadda saxlanılır</span>
+        </div>
+        <p class="text-sm text-muted mb-3">
+          İşə çıxa biləcəyiniz və məşğul olduğunuz növbələri işarələyin. Xanalara toxunaraq <b>Boşam (Yaşıl)</b> və <b>Məşğul (Qırmızı)</b> arasında dəyişin.
+        </p>
+        <div class="avail-matrix" id="availMatrix"></div>
+
+        <div style="margin-top:22px;padding-top:16px;border-top:1px solid var(--border);" class="grid-2">
+          <div>
+            <label class="font-bold text-sm">Həftəlik Hədəf İş Saatım</label>
+            <div style="display:flex;align-items:center;gap:12px;margin-top:8px;">
+              <input type="range" id="targetHoursRange" min="16" max="60" step="2" value="40" style="flex:1;" oninput="window.__splitshift.updateTargetHours(this.value)">
+              <span class="font-bold" id="targetHoursDisplay">40 saat</span>
+            </div>
+          </div>
+          <div>
+            <label class="font-bold text-sm">Təsdiqlənmiş Peşəniz və Bölməniz</label>
+            <div style="margin-top:8px;" id="myProfessionBadgeAvail"></div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- 4. Peşə Qrupları -->
+    <div id="view-team" class="view-content">
+      <div class="panel">
+        <div class="panel-title"><span>Peşələr üzrə İşçi Qrupları</span></div>
+        <p class="text-sm text-muted mb-3">
+          Hər bir əməkdaş yalnız öz peşə qrupu daxilində növbə dəyişə bilər (məsələn: Qaynaqçı ↔ Qaynaqçı, Rəngsaz ↔ Rəngsaz, Operator ↔ Operator).
+        </p>
+        <div id="teamRosterList"></div>
+      </div>
+    </div>
+
+    <!-- 5. Təsdiq Paneli -->
+    <div id="view-manager" class="view-content">
+      <div class="panel">
+        <div class="panel-title">
+          <span>Nəzarətçi və Rəhbərlik Təsdiq Paneli</span>
+          <span class="role-badge same-role">Yekun Təsdiq</span>
+        </div>
+        <p class="text-sm text-muted mb-3">
+          Əməkdaşlar arasında razılaşdırılmış növbə dəyişiklikləri burada peşə uyğunluğu yoxlanıldıqdan sonra 1 toxunuşla təsdiqlənir.
+        </p>
+        <div id="managerApprovalList"></div>
+      </div>
+    </div>
+
+    <footer style="margin-top:34px;padding:18px 0;border-top:1px solid var(--border);display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:12px;font-size:13px;color:var(--text-muted);">
+      <div><b>SplitShift</b> — "Kaspi Yildiz" MMC əməkdaşları üçün xüsusi portal</div>
+      <div style="display:flex;gap:10px;">
+        <button class="btn btn-sm btn-secondary" onclick="window.__splitshift.resetDemoData()">Məlumatları sıfırla</button>
+        <button class="btn btn-sm btn-primary" onclick="window.__splitshift.openPitchDeck()">Təqdimat Slaydları</button>
+      </div>
+    </footer>
+  </div>
+
+  <!-- MODAL: İşçi Seçimi -->
+  <div class="modal-overlay" id="workerPickerModal">
+    <div class="modal-card">
+      <button class="modal-close" onclick="window.__splitshift.closeModal('workerPickerModal')">✕</button>
+      <h3 style="font-size:19px;font-weight:800;margin-bottom:6px;">Əməkdaş Seçin</h3>
+      <p class="text-sm text-muted mb-3">Ad, peşə və ya bölmə adı yazaraq öz profilinizi tapın:</p>
+      <input type="text" id="workerPickerSearch" class="text-input" placeholder="Məsələn: Qaynaqçı, Rəngsaz, Çilingər..." oninput="window.__splitshift.filterWorkerPicker(this.value)">
+      <div class="worker-picker-list" id="workerPickerList"></div>
+    </div>
+  </div>
+
+  <!-- MODAL: Növbə üçün Əvəzçi İstəyi -->
+  <div class="modal-overlay" id="requestModal">
+    <div class="modal-card">
+      <button class="modal-close" onclick="window.__splitshift.closeModal('requestModal')">✕</button>
+      <h3 style="font-size:19px;font-weight:800;margin-bottom:6px;">Növbəm üçün Əvəzçi Tap</h3>
+      <div class="eligibility-box mb-3" id="postShiftProfessionHint"></div>
+      <div class="mb-3">
+        <label class="font-bold text-sm">Hansı növbənizi ötürmək istəyirsiniz?</label>
+        <select id="postShiftSelect" class="select-input mt-2" style="width:100%;"></select>
+      </div>
+      <div class="mb-3">
+        <label class="font-bold text-sm">Səbəb / Qeyd (istəyə bağlı):</label>
+        <input type="text" id="postShiftNote" class="text-input mt-2" placeholder="Məsələn: Şəxsi iş / Həkim qəbulu">
+      </div>
+      <div style="display:flex;justify-content:flex-end;gap:10px;">
+        <button class="btn btn-secondary" onclick="window.__splitshift.closeModal('requestModal')">Ləğv et</button>
+        <button class="btn btn-primary" onclick="window.__splitshift.submitShiftRequest()">Sorğunu Paylaş 🚀</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- MODAL: 1-ə-1 Dəyişmə Təklifi -->
+  <div class="modal-overlay" id="directTradeModal">
+    <div class="modal-card">
+      <button class="modal-close" onclick="window.__splitshift.closeModal('directTradeModal')">✕</button>
+      <h3 style="font-size:19px;font-weight:800;margin-bottom:6px;">1-ə-1 Növbə Dəyişimi</h3>
+      <p class="text-sm text-muted mb-3">Eyni peşədən olan həmkarınızla qarşılıqlı növbə dəyişin:</p>
+      <input type="hidden" id="tradeTargetShiftId">
+      <div class="eligibility-box mb-3">
+        <div class="text-sm text-muted">Götürmək istədiyiniz növbə:</div>
+        <div id="tradeTargetInfo" class="mt-2"></div>
+      </div>
+      <div class="mb-3">
+        <label class="font-bold text-sm">Əvəzində öz hansı növbənizi təklif edirsiniz?</label>
+        <select id="tradeMyShiftSelect" class="select-input mt-2" style="width:100%;"></select>
+      </div>
+      <div style="display:flex;justify-content:flex-end;gap:10px;">
+        <button class="btn btn-secondary" onclick="window.__splitshift.closeModal('directTradeModal')">Ləğv et</button>
+        <button class="btn btn-primary" onclick="window.__splitshift.submitDirectTrade()">Dəyişim Təklifi Göndər</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- MODAL: Bildirişlər -->
+  <div class="modal-overlay" id="notifModal">
+    <div class="modal-card">
+      <button class="modal-close" onclick="window.__splitshift.closeModal('notifModal')">✕</button>
+      <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:14px;padding-right:34px;">
+        <h3 style="font-size:19px;font-weight:800;">Bildirişlər</h3>
+        <button class="btn btn-sm btn-secondary" onclick="window.__splitshift.markAllRead()">Hamısını oxunmuş et</button>
+      </div>
+      <div id="notificationsFullList" style="display:flex;flex-direction:column;gap:10px;"></div>
+    </div>
+  </div>
+
+  <!-- MODAL: İşçilər üçün 5 Slaydlı Təqdimat -->
+  <div class="modal-overlay" id="pitchModal">
+    <div class="modal-card pitch-deck-modal">
+      <button class="modal-close" onclick="window.__splitshift.closeModal('pitchModal')">✕</button>
+
+      <div class="deck-slide active" data-slide="1">
+        <div style="font-size:12px;font-weight:800;color:var(--primary);text-transform:uppercase;margin-bottom:6px;">İşçilər Üçün • Slayd 1 / 5</div>
+        <h2 style="font-size:24px;font-weight:800;margin-bottom:10px;">Sexdə növbə dəyişmək artıq çox asandır! 🔧</h2>
+        <div class="grid-2 mt-3">
+          <div style="background:var(--danger-bg);border:1px solid var(--danger-border);border-radius:var(--radius-md);padding:14px;">
+            <b style="color:var(--danger);">❌ Köhnə Üsul</b>
+            <ul style="font-size:13px;padding-left:18px;margin-top:8px;display:flex;flex-direction:column;gap:6px;">
+              <li>Qrupda hər kəsə yazmaq və cavab gözləmək</li>
+              <li>Kimin boş olduğunu bilməmək</li>
+              <li>Səhvən fərqli peşədən olan işçi ilə danışmaq</li>
+            </ul>
+          </div>
+          <div style="background:var(--success-bg);border:1px solid var(--success-border);border-radius:var(--radius-md);padding:14px;">
+            <b style="color:var(--success);">✅ SplitShift Üsulu</b>
+            <ul style="font-size:13px;padding-left:18px;margin-top:8px;display:flex;flex-direction:column;gap:6px;">
+              <li>Qaynaqçı yalnız Qaynaqçı ilə, Rəngsaz yalnız Rəngsazla dəyişir</li>
+              <li>Boş olan həmkar dərhal görünür</li>
+              <li>Təhlükəsizlik nəzarətçisi 1 kliklə təsdiqləyir</li>
+            </ul>
+          </div>
+        </div>
+      </div>
+
+      <div class="deck-slide" data-slide="2">
+        <div style="font-size:12px;font-weight:800;color:var(--primary);text-transform:uppercase;margin-bottom:6px;">İşçilər Üçün • Slayd 2 / 5</div>
+        <h2 style="font-size:24px;font-weight:800;margin-bottom:12px;">3 Addımda Necə İşləyir? ⚡</h2>
+        <div style="display:flex;flex-direction:column;gap:10px;">
+          <div class="card-item"><b>1. Cədvəldən növbəni seç</b><p class="text-sm text-muted">İşə çıxa bilmədiyin günün üzərində "Dəyiş / Ötür" düyməsini sıx.</p></div>
+          <div class="card-item"><b>2. Yalnız öz peşəndən olan həmkarlar görsün</b><p class="text-sm text-muted">Məsələn, Qaynaqçı sorğusu yalnız Qaynaqçılara, Operator sorğusu yalnız Operatorlara görünür.</p></div>
+          <div class="card-item"><b>3. Rəsmi təsdiq və yenilənmiş cədvəl</b><p class="text-sm text-muted">Təsdiqdən sonra cədvəl avtomatik yenilənir.</p></div>
+        </div>
+      </div>
+
+      <div class="deck-slide" data-slide="3">
+        <div style="font-size:12px;font-weight:800;color:var(--primary);text-transform:uppercase;margin-bottom:6px;">İşçilər Üçün • Slayd 3 / 5</div>
+        <h2 style="font-size:24px;font-weight:800;margin-bottom:12px;">İşçilər Üçün Faydalar ❤️</h2>
+        <div class="grid-2">
+          <div class="card-item"><b>💰 Əlavə Qazanc</b><p class="text-sm text-muted">Boş günündə həmkarının növbəsini götürərək əlavə iş saatı qazan.</p></div>
+          <div class="card-item"><b>🔒 Peşə Dəqiqliyi</b><p class="text-sm text-muted">Təhlükəsizlik və ixtisas qaydaları pozulmur.</p></div>
+          <div class="card-item"><b>🛡️ Şəxsi Planların Qorunması</b><p class="text-sm text-muted">Məşğul günlərini işarələ, artıq zənglərə son qoy.</p></div>
+          <div class="card-item"><b>📱 Telefonda Rahatlıq</b><p class="text-sm text-muted">İstənilən telefondan 5 saniyədə yoxla.</p></div>
+        </div>
+      </div>
+
+      <div class="deck-slide" data-slide="4">
+        <div style="font-size:12px;font-weight:800;color:var(--primary);text-transform:uppercase;margin-bottom:6px;">İşçilər Üçün • Slayd 4 / 5</div>
+        <h2 style="font-size:24px;font-weight:800;margin-bottom:12px;">Tez-tez Verilən Suallar 💡</h2>
+        <div style="display:flex;flex-direction:column;gap:10px;">
+          <div class="card-item"><b>Sual: Xəbərim olmadan növbəm dəyişə bilər?</b><p class="text-sm text-muted">Xeyr! Yalnız sizin özünüzün paylaşdığınız növbələr digər həmkarlara açılır.</p></div>
+          <div class="card-item"><b>Sual: Fərqli peşədən olan işçi məni əvəz edə bilər?</b><p class="text-sm text-muted">Xeyr. Sistem avtomatik olaraq yalnız eyni peşə sahiblərinə icazə verir.</p></div>
+        </div>
+      </div>
+
+      <div class="deck-slide" data-slide="5">
+        <div style="font-size:12px;font-weight:800;color:var(--primary);text-transform:uppercase;margin-bottom:6px;">İşçilər Üçün • Slayd 5 / 5</div>
+        <h2 style="font-size:24px;font-weight:800;margin-bottom:10px;">Canlı Yoxlayın! 🚀</h2>
+        <div style="display:flex;flex-direction:column;gap:10px;">
+          <div class="card-item" style="display:flex;justify-content:space-between;align-items:center;gap:10px;">
+            <div><b>1. Qaynaqçı Dünyamalıyev Səbuhi kimi Rəhimov Yadinin növbəsinə bax</b></div>
+            <button class="btn btn-sm btn-primary" onclick="window.__splitshift.closeModal('pitchModal');window.__splitshift.switchUser('ky_8');window.__splitshift.switchTab('exchange')">Yoxla</button>
+          </div>
+          <div class="card-item" style="display:flex;justify-content:space-between;align-items:center;gap:10px;">
+            <div><b>2. 10 Qaynaqçının həftəlik cədvəlinə bax</b></div>
+            <button class="btn btn-sm btn-teal" onclick="window.__splitshift.closeModal('pitchModal');window.__splitshift.switchTab('schedule')">Yoxla</button>
+          </div>
+          <div class="card-item" style="display:flex;justify-content:space-between;align-items:center;gap:10px;">
+            <div><b>3. Təhlükəsizlik nəzarətçisi Alicanov Şəadət kimi təsdiq panelini yoxla</b></div>
+            <button class="btn btn-sm btn-secondary" onclick="window.__splitshift.closeModal('pitchModal');window.__splitshift.switchUser('ky_21');window.__splitshift.switchTab('manager')">Yoxla</button>
+          </div>
+        </div>
+      </div>
+
+      <div class="deck-nav">
+        <button class="btn btn-secondary btn-sm" id="deckPrevBtn" onclick="window.__splitshift.prevSlide()">← Əvvəlki</button>
+        <div class="slide-dots">
+          <div class="dot active" onclick="window.__splitshift.goToSlide(1)"></div>
+          <div class="dot" onclick="window.__splitshift.goToSlide(2)"></div>
+          <div class="dot" onclick="window.__splitshift.goToSlide(3)"></div>
+          <div class="dot" onclick="window.__splitshift.goToSlide(4)"></div>
+          <div class="dot" onclick="window.__splitshift.goToSlide(5)"></div>
+        </div>
+        <button class="btn btn-primary btn-sm" id="deckNextBtn" onclick="window.__splitshift.nextSlide()">Növbəti →</button>
+      </div>
+    </div>
+  </div>
+
+  <div class="toast-container" id="toastContainer"></div>
+
+  <script src="config.js"></script>
+  <script src="data-kaspi.js"></script>
+  <script src="app.js"></script>
+  <script>
+    window.addEventListener("DOMContentLoaded", function () {
+      window.__splitshift.initCompany("kaspi-yildiz");
+    });
+  </script>
+</body>
+</html>

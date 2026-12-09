@@ -31,6 +31,45 @@
     return "splitshift_az_v1_" + activeCompany.id;
   }
 
+  function apiBase() {
+    return (window.SPLITSHIFT_API_URL || "").replace(/\/+$/, "");
+  }
+
+  async function apiCall(path, method, body) {
+    const base = apiBase();
+    if (!base) return null;
+    const res = await fetch(base + path, {
+      method: method || "GET",
+      headers: { "Content-Type": "application/json" },
+      body: body ? JSON.stringify(body) : undefined
+    });
+    const data = await res.json().catch(() => ({}));
+    if (!res.ok) throw new Error(data.error || "Server xətası");
+    return data;
+  }
+
+  async function refreshFromApi() {
+    const base = apiBase();
+    if (!base || !activeCompany) return false;
+    try {
+      const data = await apiCall(`/api/companies/${encodeURIComponent(activeCompany.id)}/state`, "GET");
+      if (data && data.state) {
+        state = data.state;
+        if (!currentUserId || !state.employees.some((e) => e.id === currentUserId)) {
+          currentUserId = (data.company && data.company.defaultUserId) || state.employees[0].id;
+        }
+        const me = getEmp(currentUserId);
+        if (me && !filterProfession) filterProfession = me.profession;
+        saveState();
+        renderAll();
+        return true;
+      }
+    } catch (err) {
+      console.warn("API sync failed, using local cache:", err.message);
+    }
+    return false;
+  }
+
   function loadState() {
     try {
       const raw = localStorage.getItem(storageKey());
@@ -892,6 +931,16 @@
     toast(`Sorğu paylaşıldı! Yalnız "${me.profession}" peşəsindən ${eligible.length} uyğun həmkara bildiriş getdi.`);
     renderAll();
     switchTab("exchange");
+    if (apiBase()) {
+      apiCall(`/api/companies/${encodeURIComponent(activeCompany.id)}/requests`, "POST", {
+        shiftId,
+        fromEmpId: currentUserId,
+        note,
+        type: "drop"
+      })
+        .then(() => refreshFromApi())
+        .catch((e) => toast(e.message));
+    }
   }
 
   // 1-ə-1 Növbə Dəyişimi Modalı
@@ -971,6 +1020,18 @@
     playBeep("success");
     toast(`1-ə-1 dəyişmə təklifi ${targetEmp.name} və Təsdiq Panelinə göndərildi!`);
     renderAll();
+    if (apiBase()) {
+      apiCall(`/api/companies/${encodeURIComponent(activeCompany.id)}/requests`, "POST", {
+        shiftId: myShiftId,
+        fromEmpId: currentUserId,
+        toEmpId: targetEmp.id,
+        tradeShiftId: targetShiftId,
+        note: `1-ə-1 Dəyişim təklifi: ${DAYS_FULL[myShift.day]} ↔ ${DAYS_FULL[targetShift.day]}`,
+        type: "trade"
+      })
+        .then(() => refreshFromApi())
+        .catch((e) => toast(e.message));
+    }
   }
 
   function claimShift(reqId) {
@@ -1001,6 +1062,13 @@
     playBeep("success");
     toast(`Növbəni qəbul etdiniz! Təsdiq Panelinə göndərildi.`);
     renderAll();
+    if (apiBase()) {
+      apiCall(`/api/companies/${encodeURIComponent(activeCompany.id)}/requests/${encodeURIComponent(reqId)}/claim`, "POST", {
+        empId: currentUserId
+      })
+        .then(() => refreshFromApi())
+        .catch((e) => toast(e.message));
+    }
   }
 
   function cancelRequest(reqId) {
@@ -1010,6 +1078,13 @@
     saveState();
     toast("Sorğu ləğv edildi.");
     renderAll();
+    if (apiBase()) {
+      apiCall(`/api/companies/${encodeURIComponent(activeCompany.id)}/requests/${encodeURIComponent(reqId)}/cancel`, "POST", {
+        empId: currentUserId
+      })
+        .then(() => refreshFromApi())
+        .catch((e) => toast(e.message));
+    }
   }
 
   function approveSwap(reqId, approved) {
@@ -1056,6 +1131,13 @@
     saveState();
     playBeep("success");
     renderAll();
+    if (apiBase()) {
+      apiCall(`/api/companies/${encodeURIComponent(activeCompany.id)}/requests/${encodeURIComponent(reqId)}/decision`, "POST", {
+        approved
+      })
+        .then(() => refreshFromApi())
+        .catch((e) => toast(e.message));
+    }
   }
 
   function switchTab(tabName) {
@@ -1102,6 +1184,7 @@
       if (!activeCompany) return;
       loadState();
       renderAll();
+      refreshFromApi();
     },
     switchUser(empId, closePicker) {
       currentUserId = empId;
@@ -1165,6 +1248,11 @@
       saveState();
       playBeep("pop");
       renderAvailabilityView();
+      if (apiBase()) {
+        apiCall(`/api/companies/${encodeURIComponent(activeCompany.id)}/employees/${encodeURIComponent(me.id)}/availability`, "PATCH", {
+          avail: me.avail
+        }).catch((e) => toast(e.message));
+      }
     },
     updateTargetHours(val) {
       const me = getEmp(currentUserId);
@@ -1174,6 +1262,11 @@
       if (disp) disp.textContent = `${me.targetHours} saat`;
       saveState();
       renderStats();
+      if (apiBase()) {
+        apiCall(`/api/companies/${encodeURIComponent(activeCompany.id)}/employees/${encodeURIComponent(me.id)}/availability`, "PATCH", {
+          targetHours: me.targetHours
+        }).catch((e) => toast(e.message));
+      }
     },
     openNotificationsModal() {
       renderNotifications();
@@ -1187,6 +1280,11 @@
       renderStats();
       renderNotifications();
       toast("Bütün bildirişlər oxundu kimi işarələndi.");
+      if (apiBase()) {
+        apiCall(`/api/companies/${encodeURIComponent(activeCompany.id)}/notifications/read-all`, "POST", {
+          empId: currentUserId
+        }).catch(() => {});
+      }
     },
     closeModal,
     openPitchDeck,

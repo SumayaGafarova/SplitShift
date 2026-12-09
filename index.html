@@ -141,6 +141,42 @@
             <button class="master-btn" onclick="copyIsolatedLink('43-nar.html', '43 Nar')">📋 Linki Kopyala</button>
           </div>
         </div>
+
+        <div class="master-card" id="hubCard-kaspi-yildiz">
+          <div>
+            <div class="master-card-title">
+              <span>🏭 "Kaspi Yildiz" MMC</span>
+              <span style="font-size:11.5px;background:rgba(255,255,255,0.16);padding:2px 8px;border-radius:999px;">21 əməkdaş</span>
+            </div>
+            <div class="master-card-meta mt-2">
+              Sahə: İstehsalat, Qaynaq, Boya və Mexaniki Emal.<br>
+              Peşələr: Qaynaqçı (10), Çilingər (2), Fəhlə (2), Operator (2), Rəngsaz (2), Tormacı, Qablaşdırıcı, Təhlükəsizlik nəzarətçisi.
+            </div>
+          </div>
+          <div class="master-actions">
+            <button class="master-btn primary" onclick="selectHubCompany('kaspi-yildiz')">👁️ Burada Bax</button>
+            <a class="master-btn" href="kaspi-yildiz.html" target="_blank">🔗 Şirkət Səhifəsini Aç</a>
+            <button class="master-btn" onclick="copyIsolatedLink('kaspi-yildiz.html', 'Kaspi Yildiz')">📋 Linki Kopyala</button>
+          </div>
+        </div>
+
+        <div class="master-card" id="hubCard-demo" style="border-style:dashed;">
+          <div>
+            <div class="master-card-title">
+              <span>🧪 Demo Versiya (Uydurma Şirkət)</span>
+              <span style="font-size:11.5px;background:rgba(15,118,110,0.45);padding:2px 8px;border-radius:999px;">14 uydurma işçi</span>
+            </div>
+            <div class="master-card-meta mt-2">
+              Yeni şirkətlərə nümunə göstərmək üçün tam uydurma adlar.<br>
+              Heç bir real şirkətin məlumatı görünmür.
+            </div>
+          </div>
+          <div class="master-actions">
+            <button class="master-btn primary" onclick="selectHubCompany('demo')">👁️ Burada Bax</button>
+            <a class="master-btn" href="demo.html" target="_blank">🔗 Demo Səhifəsini Aç</a>
+            <button class="master-btn" onclick="copyIsolatedLink('demo.html', 'Demo Versiya')">📋 Demo Linki Kopyala</button>
+          </div>
+        </div>
       </div>
     </section>
 
@@ -506,8 +542,11 @@
 
   <div class="toast-container" id="toastContainer"></div>
 
+  <script src="config.js"></script>
   <script src="data-lerik.js"></script>
   <script src="data-43nar.js"></script>
+  <script src="data-kaspi.js"></script>
+  <script src="data-demo.js"></script>
   <script src="app.js"></script>
   <script>
     function selectHubCompany(companyId) {

@@ -1,0 +1,74 @@
+name: GitHub Security Audit
+
+on:
+  push:
+    branches: [ main ]
+  pull_request:
+    branches: [ main ]
+  schedule:
+    - cron: '0 6 * * 1'
+
+permissions:
+  contents: read
+  security-events: write
+
+jobs:
+  dependency-and-isolation-audit:
+    name: Dependency, Secret & Isolation Audit
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Setup Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: '20'
+
+      - name: Install backend dependencies & run npm audit
+        working-directory: backend
+        run: |
+          npm install --package-lock-only
+          npm audit --audit-level=high
+
+      - name: Check for committed secrets or .env files
+        run: |
+          if git ls-files | grep -E '(^|/)\.env$'; then
+            echo "ERROR: .env file committed to git!"
+            exit 1
+          fi
+          if grep -rnE '(eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9|service_role)' --exclude-dir=.git --exclude=DEPLOYMENT_GUIDE.md --exclude=schema.sql .; then
+            echo "WARNING: Potential token/key reference found; please verify."
+          fi
+
+      - name: Verify company portal isolation
+        run: |
+          node -e '
+            const fs = require("fs");
+            const lerik = fs.readFileSync("lerik-broyler.html", "utf8");
+            const nar = fs.readFileSync("43-nar.html", "utf8");
+            const kaspi = fs.readFileSync("kaspi-yildiz.html", "utf8");
+            const demo = fs.readFileSync("demo.html", "utf8");
+            if (/43\s*nar|kaspi/i.test(lerik)) throw new Error("Isolation breach in lerik-broyler.html");
+            if (/lerik|kaspi/i.test(nar)) throw new Error("Isolation breach in 43-nar.html");
+            if (/lerik|43\s*nar/i.test(kaspi)) throw new Error("Isolation breach in kaspi-yildiz.html");
+            if (/lerik|43\s*nar|kaspi/i.test(demo)) throw new Error("Isolation breach in demo.html");
+            console.log("All company portals and demo.html are strictly isolated.");
+          '
+
+  codeql-security-scan:
+    name: CodeQL Static Security Analysis
+    runs-on: ubuntu-latest
+    continue-on-error: true
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Initialize CodeQL
+        uses: github/codeql-action/init@v3
+        with:
+          languages: javascript-typescript
+          queries: security-extended
+
+      - name: Perform CodeQL Analysis
+        uses: github/codeql-action/analyze@v3
